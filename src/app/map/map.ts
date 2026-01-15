@@ -12,6 +12,9 @@ import { register } from 'ol/proj/proj4';
 import WKB from 'ol/format/WKB';
 import { Style, Stroke, Fill } from 'ol/style';
 import Select from 'ol/interaction/Select';
+import Draw from 'ol/interaction/Draw';
+import Modify from 'ol/interaction/Modify';
+import Snap from 'ol/interaction/Snap';
 import { click } from 'ol/events/condition';
 import proj4 from 'proj4';
 
@@ -43,6 +46,30 @@ export class MapComponent {
 
   /** Indique si la vue satellite est active. */
   protected readonly isSatellite = signal(true);
+
+  /** Indique si le mode dessin est actif. */
+  protected readonly isDrawing = signal(false);
+
+  /** Indique si le mode édition (modification) est actif. */
+  protected readonly isEditing = signal(false);
+
+  /** Source vectorielle pour les éléments dessinés. */
+  private drawSource = new VectorSource();
+
+  /** Interaction de dessin. */
+  private drawInteraction?: Draw;
+
+  /** Interaction de modification. */
+  private modifyInteraction?: Modify;
+
+  /** Interaction de snap. */
+  private snapInteraction?: Snap;
+
+  /** Interaction de sélection. */
+  private selectInteraction?: Select;
+
+  /** Élément actuellement sélectionné. */
+  protected readonly selectedFeature = signal<any>(null);
 
   /** Motif de hachures utilisé pour le style de sélection. */
   private hatchPattern?: CanvasPattern;
@@ -97,6 +124,18 @@ export class MapComponent {
       layers: [
         this.satelliteLayer,
         this.osmLayer,
+        new VectorLayer({
+          source: this.drawSource,
+          style: new Style({
+            fill: new Fill({
+              color: 'rgba(255, 255, 255, 0.2)',
+            }),
+            stroke: new Stroke({
+              color: '#ffcc33',
+              width: 2,
+            }),
+          }),
+        }),
       ],
       view: new View({
         center: beauvaisCoords,
@@ -105,6 +144,72 @@ export class MapComponent {
     });
 
     this.addSelectInteraction();
+  }
+
+  /**
+   * Alterne entre l'activation et la désactivation de l'outil de modification.
+   */
+  protected toggleEditing(): void {
+    if (!this.map) return;
+
+    this.isEditing.update(active => !active);
+
+    if (this.isEditing()) {
+      if (!this.modifyInteraction) {
+        // Pour permettre la modification de n'importe quelle forme sélectionnée,
+        // on lie l'interaction Modify à la collection de features de l'interaction Select.
+        this.modifyInteraction = new Modify({
+          features: this.selectInteraction?.getFeatures()
+        });
+      }
+      this.map.addInteraction(this.modifyInteraction);
+    } else {
+      if (this.modifyInteraction) {
+        this.map.removeInteraction(this.modifyInteraction);
+        this.modifyInteraction = undefined;
+      }
+    }
+  }
+
+  /**
+   * Active ou désactive le mode dessin.
+   */
+  protected toggleDrawing(): void {
+    if (!this.map) return;
+
+    this.isDrawing.update(active => !active);
+
+    if (this.isDrawing()) {
+      // Activer le dessin
+      this.drawInteraction = new Draw({
+        source: this.drawSource,
+        type: 'Polygon',
+      });
+      this.snapInteraction = new Snap({ source: this.drawSource });
+
+      this.map.addInteraction(this.drawInteraction);
+      this.map.addInteraction(this.snapInteraction);
+
+      // Désactiver la sélection pendant le dessin
+      if (this.selectInteraction) {
+        this.selectInteraction.setActive(false);
+      }
+    } else {
+      // Désactiver le dessin
+      if (this.drawInteraction) {
+        this.map.removeInteraction(this.drawInteraction);
+        this.drawInteraction = undefined;
+      }
+      if (this.snapInteraction) {
+        this.map.removeInteraction(this.snapInteraction);
+        this.snapInteraction = undefined;
+      }
+
+      // Réactiver la sélection
+      if (this.selectInteraction) {
+        this.selectInteraction.setActive(true);
+      }
+    }
   }
 
   /**
@@ -143,20 +248,46 @@ export class MapComponent {
       }),
     });
 
-    const select = new Select({
+    this.selectInteraction = new Select({
       condition: click,
       style: selectStyle,
     });
 
-    select.on('select', (e) => {
+    this.selectInteraction.on('select', (e) => {
       const selectedFeatures = e.selected;
       if (selectedFeatures.length > 0) {
-        const feature = selectedFeatures[0];
-        console.log('ID de la forme sélectionnée:', feature.getId());
+        this.selectedFeature.set(selectedFeatures[0]);
+        console.log('ID de la forme sélectionnée:', this.selectedFeature().getId());
+      } else {
+        this.selectedFeature.set(null);
       }
     });
 
-    this.map.addInteraction(select);
+    this.map.addInteraction(this.selectInteraction);
+  }
+
+  /**
+   * Supprime la forme actuellement sélectionnée de la carte.
+   */
+  protected deleteSelectedFeature(): void {
+    const feature = this.selectedFeature();
+    if (!feature || !this.map) return;
+
+    // Parcourir toutes les couches pour trouver celle qui contient la forme
+    this.map.getLayers().forEach((layer) => {
+      if (layer instanceof VectorLayer) {
+        const source = layer.getSource();
+        if (source && source.hasFeature(feature)) {
+          source.removeFeature(feature);
+        }
+      }
+    });
+
+    // Désélectionner et mettre à jour le signal
+    if (this.selectInteraction) {
+      this.selectInteraction.getFeatures().clear();
+    }
+    this.selectedFeature.set(null);
   }
 
   /**
