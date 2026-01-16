@@ -3,7 +3,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   contentChildren,
-  ElementRef,
+  ElementRef, inject,
   viewChild
 } from '@angular/core';
 import {register} from 'ol/proj/proj4';
@@ -13,6 +13,8 @@ import {MapBackgroundComponent} from './map-background';
 import Map from 'ol/Map';
 import View from 'ol/View';
 import TileLayer from 'ol/layer/Tile';
+import {Geometries, Layers} from './services';
+import {GeometryType} from './models';
 
 @Component({
   selector: 'app-map',
@@ -22,6 +24,11 @@ import TileLayer from 'ol/layer/Tile';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class MapComponent {
+
+  // Service des couches de la carte
+  readonly #layers = inject(Layers);
+  // Service des géométries de la carte
+  readonly #geometries = inject(Geometries);
 
   // Instance de la carte OpenLayers.
   #map?: Map;
@@ -41,6 +48,7 @@ export class MapComponent {
   });
 
   constructor() {
+
     // Initialisation des projections proj4
     this.#proj4defines();
 
@@ -80,5 +88,16 @@ export class MapComponent {
       layers: [...bgLayers],
       view: this.#initialView,
     });
+
+    this.#geometries.setMap(this.#map);
+    this.#layers.setMap(this.#map);
+  }
+
+  addGeometries(geometries: GeometryType[] | GeometryType) {
+    this.#geometries.add(geometries);
+  }
+
+  centerView(layerId: string) {
+    this.#layers.centerView(layerId);
   }
 }

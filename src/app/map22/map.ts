@@ -399,7 +399,8 @@ export class Map22Component {
 
         const vectorLayer = new VectorLayer({
           source: vectorSource,
-          style: this.defaultStyle
+          style: this.defaultStyle,
+
         });
 
         this.map.addLayer(vectorLayer);
