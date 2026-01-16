@@ -1,0 +1,67 @@
+@import "ol/ol.css";
+
+.map-container {
+  width: 100vw;
+  height: 100vh;
+}
+
+.map-controls {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.control-button {
+  padding: 8px 12px;
+  background-color: white;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  cursor: pointer;
+  font-family: sans-serif;
+  font-size: 14px;
+  font-weight: bold;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  transition: all 0.2s;
+
+  &:hover {
+    background-color: #f0f0f0;
+  }
+
+  &.active {
+    background-color: #ffcc33;
+    border-color: #e6b800;
+  }
+
+  &.delete-button {
+    color: #d32f2f;
+    border-color: #d32f2f;
+
+    &:hover {
+      background-color: #ffebee;
+    }
+  }
+
+  .icon {
+    font-size: 18px;
+  }
+}
+
+.area-label {
+  background: white;
+  padding: 4px 8px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  font-family: sans-serif;
+  font-size: 12px;
+  font-weight: bold;
+  pointer-events: none; /* Ne pas interférer avec les clics sur la carte */
+  box-shadow: 0 1px 4px rgba(0,0,0,0.3);
+  white-space: nowrap;
+}
