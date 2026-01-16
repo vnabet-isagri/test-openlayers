@@ -39,6 +39,7 @@
     "@angular/build": "^21.1.0",
     "@angular/cli": "^21.1.0",
     "@angular/compiler-cli": "^21.1.0",
+    "@types/node": "^25.0.8",
     "@types/ol": "^6.5.3",
     "jsdom": "^27.1.0",
     "typescript": "~5.9.2",

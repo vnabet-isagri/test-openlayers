@@ -1,27 +1,3 @@
 <div #mapContainer class="map-container"></div>
 
-<div class="map-controls">
-  <button class="control-button" (click)="toggleBaseLayer()" [attr.aria-label]="isSatellite() ? 'Passer en vue plan' : 'Passer en vue satellite'">
-    @if (isSatellite()) {
-      <span class="icon">🗺️</span> Vue Plan
-    } @else {
-      <span class="icon">🛰️</span> Vue Satellite
-    }
-  </button>
-
-  <button class="control-button" (click)="toggleDrawing()" [class.active]="isDrawing()" [attr.aria-label]="isDrawing() ? 'Arrêter le dessin' : 'Dessiner un polygone'">
-    <span class="icon">⬢</span>
-    {{ isDrawing() ? 'Terminer Dessin' : 'Dessiner Polygone' }}
-  </button>
-
-  <button class="control-button" (click)='toggleEditing()' [class.active]='isEditing()' [attr.aria-label]="isEditing() ? 'Désactiver la modification' : 'Modifier les polygones'">
-    <span class="icon">🏗️</span>
-    {{ isEditing() ? 'Terminer Modification' : 'Modifier Polygones' }}
-  </button>
-
-  @if (selectedFeature()) {
-    <button class="control-button delete-button" (click)="deleteSelectedFeature()" aria-label="Supprimer le polygone sélectionné">
-      <span class="icon">🗑️</span> Supprimer
-    </button>
-  }
-</div>
+<ng-content select="app-map-background"></ng-content>
