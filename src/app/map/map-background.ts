@@ -3,8 +3,6 @@ import OSM from 'ol/source/OSM';
 import TileLayer from 'ol/layer/Tile';
 import XYZ from 'ol/source/XYZ';
 import {TitleCasePipe} from '@angular/common';
-import {select} from '@inquirer/prompts';
-
 
 // Type de source de fond de carte
 export type bgSource = 'osm' | 'xyz';
@@ -92,8 +90,6 @@ export class MapBackgroundComponent {
       visible: false,
     });
   }
-
-  protected readonly select = select;
 
   // TODO
   protected selectLayer() {

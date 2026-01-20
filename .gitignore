@@ -19,6 +19,7 @@ yarn-error.log
 *.launch
 .settings/
 *.sublime-workspace
+.output.txt
 
 # Visual Studio Code
 .vscode/*
