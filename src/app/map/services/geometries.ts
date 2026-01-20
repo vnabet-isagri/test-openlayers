@@ -1,19 +1,23 @@
 import {inject, Injectable} from '@angular/core';
 import {GeometryType} from '../models';
 import WKB from 'ol/format/WKB';
-import {MapBase} from './map-base';
 import {Layers} from './layers';
 import VectorLayer from 'ol/layer/Vector';
 import VectorSource from 'ol/source/Vector';
 import {Feature} from 'ol';
 import {Geometry} from 'ol/geom';
+import {Map as MapService} from './map';
 
 
 @Injectable({
   providedIn: 'root',
 })
-export class Geometries extends MapBase {
+export class Geometries {
 
+  // Injection de la map
+  readonly #map = inject(MapService).map
+
+  // Service de gestion des couches de la carte
   readonly #layers = inject(Layers)
 
   add(geometries: GeometryType[] | GeometryType) {
@@ -66,7 +70,7 @@ export class Geometries extends MapBase {
 
         const feature = wkbFormat.readFeature(bytes, {
           dataProjection: geometry.srsId,
-          featureProjection: this.map!.getView().getProjection(),
+          featureProjection: this.#map()!.getView().getProjection(),
         });
         feature.setId(geometry.id);
         return feature;

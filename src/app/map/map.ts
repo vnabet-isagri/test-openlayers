@@ -6,15 +6,11 @@ import {
   ElementRef, inject,
   viewChild
 } from '@angular/core';
-import {register} from 'ol/proj/proj4';
-import proj4 from 'proj4';
-import {fromLonLat} from 'ol/proj';
+
 import {MapBackgroundComponent} from './map-background';
-import Map from 'ol/Map';
-import View from 'ol/View';
-import TileLayer from 'ol/layer/Tile';
-import {Geometries, Layers} from './services';
+import {Geometries, Layers, Map} from './services';
 import {GeometryType} from './models';
+import TileLayer from 'ol/layer/Tile';
 
 @Component({
   selector: 'app-map',
@@ -25,13 +21,13 @@ import {GeometryType} from './models';
 })
 export class MapComponent {
 
+  // Service de la carte
+  readonly #map = inject(Map);
   // Service des couches de la carte
   readonly #layers = inject(Layers);
   // Service des géométries de la carte
   readonly #geometries = inject(Geometries);
 
-  // Instance de la carte OpenLayers.
-  #map?: Map;
 
   // Reference to the map container element
   private readonly mapElement = viewChild.required<ElementRef<HTMLDivElement>>('mapContainer');
@@ -39,33 +35,11 @@ export class MapComponent {
   // Référence sur les fonds de carte
   private readonly backgrounds = contentChildren(MapBackgroundComponent);
 
-  // Vue initiale par défaut
-  // Coordonnées de Beauvais : 2.0833, 49.4333
-  readonly #initialCoords = fromLonLat([2.0833, 49.4333]);
-  readonly #initialView = new View({
-    center: this.#initialCoords,
-    zoom: 13,
-  });
-
   constructor() {
-
-    // Initialisation des projections proj4
-    this.#proj4defines();
-
     afterNextRender(() => {
       // Initialisation de la carte
       this.#initMap();
     })
-  }
-
-  /**
-   * Initialise les projections à ajouter à proj4.
-   * @private
-   */
-  #proj4defines() {
-    // Définition de la projection Lambert 93 pour la France
-    proj4.defs('IGNF:LAMB93', '+proj=lcc +lat_1=49 +lat_2=44 +lat_0=46.5 +lon_0=3 +x_0=700000 +y_0=6600000 +ellps=GRS80 +towgs84=0,0,0,0,0,0,0 +units=m +no_defs');
-    register(proj4);
   }
 
   /**
@@ -80,17 +54,17 @@ export class MapComponent {
     });
 
     // Le premier fond de carte est visible par défaut
-    bgLayers[0]?.setVisible(true);
+    //bgLayers[0]?.setVisible(true);
+    // TODO
+    const toto = this.backgrounds()[0];
+    for(const bg of this.backgrounds()) {
+      bg.hideLayer();
+    }
+    toto.showLayer();
 
-    // Création de la carte
-    this.#map = new Map({
-      target: this.mapElement().nativeElement,
-      layers: [...bgLayers],
-      view: this.#initialView,
-    });
+    this.#map.createMap(bgLayers);
+    this.#map.target = this.mapElement().nativeElement;
 
-    this.#geometries.setMap(this.#map);
-    this.#layers.setMap(this.#map);
   }
 
   addGeometries(geometries: GeometryType[] | GeometryType) {
