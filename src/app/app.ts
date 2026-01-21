@@ -1,4 +1,4 @@
-import {afterNextRender, ChangeDetectionStrategy, Component, signal, viewChild} from '@angular/core';
+import {afterNextRender, ChangeDetectionStrategy, Component, viewChild} from '@angular/core';
 import {MapBackgroundComponent, MapComponent} from './map';
 
 @Component({

@@ -11,7 +11,7 @@ import XYZ from 'ol/source/XYZ';
 import { fromLonLat } from 'ol/proj';
 import { register } from 'ol/proj/proj4';
 import WKB from 'ol/format/WKB';
-import { Style, Stroke, Fill, Text } from 'ol/style';
+import { Style, Stroke, Fill } from 'ol/style';
 import Select from 'ol/interaction/Select';
 import Draw from 'ol/interaction/Draw';
 import Modify from 'ol/interaction/Modify';
