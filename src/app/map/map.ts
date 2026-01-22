@@ -4,7 +4,7 @@ import {
   Component,
   contentChildren,
   ElementRef, inject,
-  viewChild
+  viewChild, ViewEncapsulation
 } from '@angular/core';
 
 import {MapBackgroundComponent} from './map-background';
@@ -18,6 +18,7 @@ import TileLayer from 'ol/layer/Tile';
   styleUrl: './map.css',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
+  encapsulation: ViewEncapsulation.None,
 })
 export class MapComponent {
 

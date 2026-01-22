@@ -9,7 +9,9 @@ export type bgSource = 'osm' | 'xyz';
 
 @Component({
   selector: 'app-map-background',
-  template: `<button [id]="id()" [class.hidden]="!btnDisplayed()" (click)="selectLayer()">{{ name() | titlecase }}</button>`,
+  template: `<button [id]="id()" [class.hidden]="!btnDisplayed()" (click)="selectLayer()">
+    <ng-content select="svg"></ng-content>{{ name() | titlecase }}
+  </button>`,
   styles: ['.hidden {display: none;}'],
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
