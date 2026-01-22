@@ -5,6 +5,7 @@ import {register} from 'ol/proj/proj4';
 import proj4 from 'proj4';
 import TileLayer from 'ol/layer/Tile';
 import OLMap from 'ol/Map';
+import {defaults} from 'ol/control';
 
 
 /**
@@ -62,6 +63,7 @@ export class Map {
 
     // Création de la carte
     this.#map.set(new OLMap({
+      controls: defaults().extend([]),
       //target: this.mapElement().nativeElement,
       //layers: [...bgLayers],
       view: this.#initialView,
