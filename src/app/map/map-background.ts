@@ -1,38 +1,62 @@
-import {ChangeDetectionStrategy, Component, computed, input, signal} from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  contentChild,
+  ElementRef,
+  input,
+  output,
+} from '@angular/core';
 import OSM from 'ol/source/OSM';
 import TileLayer from 'ol/layer/Tile';
 import XYZ from 'ol/source/XYZ';
-import {TitleCasePipe} from '@angular/common';
 
 // Type de source de fond de carte
 export type bgSource = 'osm' | 'xyz';
 
+/**
+ * Composant de configuration d'un fond de carte.
+ * Ce composant est utilisé pour déclarer les couches disponibles (OSM, XYZ)
+ * et expose l'instance de la couche OpenLayers correspondante via une propriété calculée.
+ */
 @Component({
   selector: 'app-map-background',
-  template: `<button [id]="id()" [class.hidden]="!btnDisplayed()" (click)="selectLayer()">
-    <ng-content select="svg"></ng-content>{{ name() | titlecase }}
-  </button>`,
-  styles: ['.hidden {display: none;}'],
+  template: `<ng-content></ng-content>`,
+  styles: [],
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [
-    TitleCasePipe
-  ]
+  imports: [],
 })
 export class MapBackgroundComponent {
-  // Propriétés de configuration du fond de carte
+  /** Type de source (osm ou xyz) */
   readonly source = input.required<bgSource>();
+  /** URL de la source (nécessaire pour xyz) */
   readonly url = input<string>('');
+  /** Attributions (copyright) à afficher sur la carte */
   readonly attributions = input<string>('');
+  /** Nom convivial du fond de carte (ex: 'plan', 'satellite') */
   readonly name = input.required<string>();
 
-  // Visibilité du bouton associé à la couche de fond de carte
-  protected readonly btnDisplayed = signal(false);
+  /**
+   * Récupère l'élément SVG projeté s'il existe via une référence locale.
+   * Utilisé par le sélecteur pour afficher une icône.
+   */
+  protected readonly _icon = contentChild<ElementRef<SVGElement>>('icon');
+  readonly icon = computed(() => {
+    // On s'assure qu'il s'agit bien d'un svg par sécurité
+    if (this._icon()?.nativeElement instanceof SVGElement) {
+      return this._icon()?.nativeElement;
+    } else {
+      return undefined;
+    }
+  });
 
-  // Propriété calculée pour la couche de fond de carte
-  // On crée le layer OpenLayers
-  readonly layer = computed(() =>{
-    let layer:TileLayer | undefined = undefined
+  /**
+   * Instance de la couche OpenLayers (TileLayer) créée dynamiquement.
+   * Utilise un `computed` pour réagir aux changements des inputs.
+   */
+  readonly layer = computed(() => {
+    let layer: TileLayer | undefined = undefined;
     switch (this.source()) {
       case 'osm':
         layer = this.#getOSMLayer();
@@ -44,19 +68,18 @@ export class MapBackgroundComponent {
         layer = this.#getOSMLayer();
     }
 
-    layer.set('id', `bg-${this.name()}`)
+    layer.set('id', `bg-${this.name()}`);
     return layer;
-  })
+  });
 
-  readonly id = computed(() => this.name()?`bg-${this.name()}`:'');
+  /** Identifiant unique généré pour la couche */
+  readonly id = computed(() => (this.name() ? `bg-${this.name()}` : ''));
 
   /**
    * Afficher le calque de fond de carte.
    */
   showLayer() {
     this.layer()?.setVisible(true);
-    // On rend le bouton invisible
-    this.btnDisplayed.set(false);
   }
 
   /**
@@ -64,8 +87,6 @@ export class MapBackgroundComponent {
    */
   hideLayer() {
     this.layer()?.setVisible(false);
-    // On rend le bouton visible
-    this.btnDisplayed.set(true);
   }
 
   /**
@@ -93,10 +114,13 @@ export class MapBackgroundComponent {
     });
   }
 
-  // TODO
+  /** Événement émis lorsque l'utilisateur sélectionne ce fond de carte */
+  readonly selected = output<MapBackgroundComponent>();
+
+  /**
+   * Émet l'événement de sélection pour informer le sélecteur parent.
+   */
   protected selectLayer() {
-    if(this.layer()) {
-      this.layer()?.setVisible(true);
-    }
+    this.selected.emit(this);
   }
 }

@@ -1,0 +1,30 @@
+<!-- Conteneur principal du sélecteur de fond de carte -->
+<div class="selector-container">
+  <!-- Affichage du fond de carte actuellement actif -->
+  @if (activeBackground(); as active) {
+    <button class="active-button" (click)="toggleSelector()" [attr.aria-expanded]="isOpen()">
+      <span class="button-content">
+        @if (active.icon(); as iconRef) {
+          <div class="icon-container" [innerHTML]="getSafeSvgOuterHTML(iconRef)"></div>
+        }
+        <span class="label">{{ active.name() }}</span>
+      </span>
+      <!-- Flèche pivotant selon l'état d'ouverture -->
+      <span class="arrow" [class.open]="isOpen()">▼</span>
+    </button>
+  }
+
+  <!-- Liste déroulante des options de fonds de carte disponibles -->
+  <div class="options-list" [class.show]="isOpen()">
+    @for (bg of backgrounds(); track bg.name()) {
+      <button class="option-button" (click)="selectBackground(bg)">
+        <span class="option-content">
+          @if (bg.icon(); as iconRef) {
+            <div class="icon-container" [innerHTML]="getSafeSvgOuterHTML(iconRef)"></div>
+          }
+          <span class="label">{{ bg.name() }}</span>
+        </span>
+      </button>
+    }
+  </div>
+</div>

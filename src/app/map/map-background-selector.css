@@ -1,0 +1,126 @@
+.selector-container {
+  /* Positionnement fixe en haut à droite de la carte */
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  z-index: 1000;
+  font-family: sans-serif;
+
+  /* Style du bouton affichant le fond actif */
+  .active-button {
+    background: white;
+    border: 1px solid #ccc;
+    border-radius: 20px;
+    padding: 6px 14px; /* Un peu moins de padding vertical pour compenser la hauteur de l'icône */
+    min-height: 40px;  /* Assure une hauteur stable */
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    font-weight: bold;
+    text-transform: capitalize;
+
+    &:hover {
+      background: #f0f0f0;
+    }
+
+    .button-content {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+
+      .label {
+        line-height: 1;
+      }
+    }
+
+    /* Petite flèche indiquant si le menu est ouvert ou fermé */
+    .arrow {
+      font-size: 10px;
+      transition: transform 0.2s;
+      &.open {
+        transform: rotate(180deg);
+      }
+    }
+
+    /* Conteneur pour l'icône SVG optionnelle */
+    .icon-container {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+
+      svg, path {
+        width: 24px; /* Force la taille si le SVG est injecté directement ou via ses enfants */
+        height: 24px;
+        fill: #555 !important; /* Force la couleur pour outrepasser les styles inline */
+      }
+    }
+  }
+
+  /* Liste des options (cachée par défaut) */
+  .options-list {
+    margin-top: 8px;
+    display: none;
+    flex-direction: column;
+    gap: 8px;
+
+    /* Classe appliquée lorsque le menu est ouvert */
+    &.show {
+      display: flex;
+    }
+
+    /* Style des boutons d'options individuels */
+    .option-button {
+      background: white;
+      border: 1px solid #ccc;
+      border-radius: 20px;
+      padding: 6px 14px;
+      min-height: 36px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+      width: 100%;
+      text-transform: capitalize;
+
+      &:hover {
+        background: #f0f0f0;
+
+        .icon-container svg {
+          fill: #000 !important;
+        }
+      }
+
+      .option-content {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+
+        .label {
+          line-height: 1;
+        }
+      }
+
+      .icon-container {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 20px;
+        height: 20px;
+
+        svg, path {
+          width: 20px;
+          height: 20px;
+          fill: #777 !important;
+        }
+      }
+    }
+  }
+}
