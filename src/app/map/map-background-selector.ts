@@ -20,7 +20,6 @@ import { MapBackgroundComponent } from './map-background';
   selector: 'app-map-background-selector',
   templateUrl: './map-background-selector.html',
   styleUrl: './map-background-selector.css',
-  standalone: true,
   imports: [],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -56,7 +55,7 @@ export class MapBackgroundSelectorComponent {
       const bgs = this.backgrounds();
 
       // Initialisation : sélectionne le premier fond disponible si aucun n'est actif
-      if (bgs.length > 0 && !this.activeBackground()) {
+      if (bgs.length > 0 && !untracked(this.activeBackground)) {
         untracked(() => {
           this.selectBackground(bgs[0]);
         });
@@ -66,9 +65,7 @@ export class MapBackgroundSelectorComponent {
       // (Cas où l'utilisateur cliquerait sur un bouton de fond projeté directement)
       const subscriptions = bgs.map((bg) =>
         bg.selected.subscribe((selectedBg) => {
-          untracked(() => {
-            this.selectBackground(selectedBg);
-          });
+          this.selectBackground(selectedBg);
         }),
       );
 
