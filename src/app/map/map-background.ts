@@ -56,7 +56,7 @@ export class MapBackgroundComponent {
    * Utilise un `computed` pour réagir aux changements des inputs.
    */
   readonly layer = computed(() => {
-    let layer: TileLayer | undefined = undefined;
+    let layer: TileLayer | undefined;
     switch (this.source()) {
       case 'osm':
         layer = this.#getOSMLayer();
