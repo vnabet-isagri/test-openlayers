@@ -23,7 +23,6 @@ export type bgSource = 'osm' | 'xyz';
   selector: 'app-map-background',
   template: `<ng-content></ng-content>`,
   styles: [],
-  standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [],
 })

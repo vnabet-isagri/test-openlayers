@@ -3,14 +3,16 @@ import {
   ChangeDetectionStrategy,
   Component,
   contentChildren,
-  ElementRef, inject,
-  viewChild, ViewEncapsulation
+  ElementRef,
+  inject,
+  viewChild,
+  ViewEncapsulation,
 } from '@angular/core';
 
-import {MapBackgroundComponent} from './map-background';
-import {MapBackgroundSelectorComponent} from './map-background-selector';
-import {Geometries, Layers, Map} from './services';
-import {GeometryType} from './models';
+import { MapBackgroundComponent } from './map-background';
+import { MapBackgroundSelectorComponent } from './map-background-selector';
+import { Geometries, Layers, Map } from './services';
+import { GeometryType } from './models';
 import TileLayer from 'ol/layer/Tile';
 
 /**
@@ -22,20 +24,17 @@ import TileLayer from 'ol/layer/Tile';
   selector: 'app-map',
   templateUrl: './map.html',
   styleUrl: './map.css',
-  standalone: true,
   imports: [MapBackgroundSelectorComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
 })
 export class MapComponent {
-
   /** Service gérant l'instance principale de la carte OpenLayers */
   readonly #map = inject(Map);
   /** Service gérant les couches de la carte */
   readonly #layers = inject(Layers);
   /** Service gérant les géométries (vecteurs) affichées sur la carte */
   readonly #geometries = inject(Geometries);
-
 
   /** Référence à l'élément HTML servant de conteneur pour la carte */
   private readonly mapElement = viewChild.required<ElementRef<HTMLDivElement>>('mapContainer');
@@ -50,7 +49,7 @@ export class MapComponent {
     afterNextRender(() => {
       // Initialisation de la carte
       this.#initMap();
-    })
+    });
   }
 
   /**
@@ -59,8 +58,8 @@ export class MapComponent {
    */
   #initMap() {
     // Récupération des fonds de carte
-    const bgLayers:TileLayer[] = [];
-    this.backgrounds()?.forEach(bg => {
+    const bgLayers: TileLayer[] = [];
+    this.backgrounds()?.forEach((bg) => {
       bgLayers.push(bg.layer());
     });
 
@@ -81,7 +80,7 @@ export class MapComponent {
    * @param selectedBg Le composant de fond de carte sélectionné
    */
   protected onBackgroundSelected(selectedBg: MapBackgroundComponent) {
-    this.backgrounds().forEach(bg => {
+    this.backgrounds().forEach((bg) => {
       if (bg === selectedBg) {
         bg.showLayer();
       } else {
