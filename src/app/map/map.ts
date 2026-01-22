@@ -8,33 +8,43 @@ import {
 } from '@angular/core';
 
 import {MapBackgroundComponent} from './map-background';
+import {MapBackgroundSelectorComponent} from './map-background-selector';
 import {Geometries, Layers, Map} from './services';
 import {GeometryType} from './models';
 import TileLayer from 'ol/layer/Tile';
 
+/**
+ * Composant principal de la carte.
+ * Il orchestre l'affichage de la carte OpenLayers, la gestion des couches,
+ * des géométries et du sélecteur de fond de carte.
+ */
 @Component({
   selector: 'app-map',
   templateUrl: './map.html',
   styleUrl: './map.css',
   standalone: true,
+  imports: [MapBackgroundSelectorComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
 })
 export class MapComponent {
 
-  // Service de la carte
+  /** Service gérant l'instance principale de la carte OpenLayers */
   readonly #map = inject(Map);
-  // Service des couches de la carte
+  /** Service gérant les couches de la carte */
   readonly #layers = inject(Layers);
-  // Service des géométries de la carte
+  /** Service gérant les géométries (vecteurs) affichées sur la carte */
   readonly #geometries = inject(Geometries);
 
 
-  // Reference to the map container element
+  /** Référence à l'élément HTML servant de conteneur pour la carte */
   private readonly mapElement = viewChild.required<ElementRef<HTMLDivElement>>('mapContainer');
 
-  // Référence sur les fonds de carte
-  private readonly backgrounds = contentChildren(MapBackgroundComponent);
+  /**
+   * Récupère automatiquement les composants `app-map-background` projetés
+   * pour les transmettre au sélecteur.
+   */
+  protected readonly backgrounds = contentChildren(MapBackgroundComponent);
 
   constructor() {
     afterNextRender(() => {
@@ -54,18 +64,8 @@ export class MapComponent {
       bgLayers.push(bg.layer());
     });
 
-    // Le premier fond de carte est visible par défaut
-    //bgLayers[0]?.setVisible(true);
-    // TODO
-    const toto = this.backgrounds()[0];
-    for(const bg of this.backgrounds()) {
-      bg.hideLayer();
-    }
-    toto.showLayer();
-
     this.#map.createMap(bgLayers);
     this.#map.target = this.mapElement().nativeElement;
-
   }
 
   addGeometries(geometries: GeometryType[] | GeometryType) {
@@ -74,5 +74,19 @@ export class MapComponent {
 
   centerView(layerId: string) {
     this.#layers.centerView(layerId);
+  }
+
+  /**
+   * Gère la sélection d'un nouveau fond de carte.
+   * @param selectedBg Le composant de fond de carte sélectionné
+   */
+  protected onBackgroundSelected(selectedBg: MapBackgroundComponent) {
+    this.backgrounds().forEach(bg => {
+      if (bg === selectedBg) {
+        bg.showLayer();
+      } else {
+        bg.hideLayer();
+      }
+    });
   }
 }
