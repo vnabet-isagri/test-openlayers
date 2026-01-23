@@ -5,7 +5,10 @@ import {register} from 'ol/proj/proj4';
 import proj4 from 'proj4';
 import TileLayer from 'ol/layer/Tile';
 import OLMap from 'ol/Map';
-import {defaults} from 'ol/control';
+import { defaults } from 'ol/control';
+import { Fill, Stroke, Style } from 'ol/style';
+import Select from 'ol/interaction/Select';
+import { click } from 'ol/events/condition';
 
 
 /**
@@ -73,6 +76,57 @@ export class Map {
       // Le premier fond de carte est visible par défaut
       bgLayers[0]?.setVisible(true);
       this.#map()?.setLayers(bgLayers);
+    }
+
+    // Selection
+    this.#addSelectInteraction();
+  }
+
+
+  /**
+   * Ajoute une interaction de sélection par clic sur la carte.
+   * Affiche l'ID de la forme sélectionnée dans la console.
+   */
+   #addSelectInteraction(): void {
+    if (!this.map()) return;
+
+    const selectStyle = new Style({
+      stroke: new Stroke({
+        color: 'red',
+        width: 3,
+      }),
+      fill: new Fill({
+        color: this.#createHatchPattern() || 'rgba(255, 0, 0, 0.5)',
+      }),
+    });
+
+    const selectInteraction = new Select({
+      condition: click,
+      style: selectStyle,
+    });
+
+    this.map()?.addInteraction(selectInteraction);
+  }
+
+
+  /**
+   * Crée un motif de hachures dynamiquement via un Canvas pour le style de sélection.
+   */
+  #createHatchPattern() {
+    const canvas = document.createElement('canvas');
+    const context = canvas.getContext('2d');
+    if (context) {
+      canvas.width = 8;
+      canvas.height = 8;
+      context.strokeStyle = 'rgba(255, 0, 0, 0.5)';
+      context.lineWidth = 2;
+      context.beginPath();
+      context.moveTo(0, 8);
+      context.lineTo(8, 0);
+      context.stroke();
+      return context.createPattern(canvas, 'repeat') || undefined;
+    } else {
+      return undefined
     }
   }
 
