@@ -11,7 +11,7 @@ import {
 
 import { MapBackgroundComponent } from './map-background';
 import { MapBackgroundSelectorComponent } from './map-background-selector';
-import { Geometries, Layers, Map } from './services';
+import { Geometries, Layers, Map, Selection } from './services';
 import { GeometryType } from './models';
 import TileLayer from 'ol/layer/Tile';
 
@@ -35,6 +35,8 @@ export class MapComponent {
   readonly #layers = inject(Layers);
   /** Service gérant les géométries (vecteurs) affichées sur la carte */
   readonly #geometries = inject(Geometries);
+  /** Service gérant les sélections */
+  readonly #selection = inject(Selection);
 
   /** Référence à l'élément HTML servant de conteneur pour la carte */
   private readonly mapElement = viewChild.required<ElementRef<HTMLDivElement>>('mapContainer');
@@ -88,4 +90,6 @@ export class MapComponent {
       }
     });
   }
+
+  // TODO activation/desactivation sélection
 }

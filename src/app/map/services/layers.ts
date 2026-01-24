@@ -13,13 +13,12 @@ import { Map as MapService } from './map';
   providedIn: 'root',
 })
 export class Layers {
-  /** Accès à l'instance de la carte OpenLayers via le service Map. */
+  // Accès à l'instance de la carte OpenLayers via le service Map.
   readonly #map = inject(MapService).map;
 
-  /** Signal contenant la liste des couches indexées par leur identifiant. */
+  // Signal contenant la liste des couches indexées par leur identifiant.
   readonly #layers = signal(new Map<string, Layer>());
-
-  /** Version en lecture seule du signal des couches. */
+  // Version en lecture seule du signal des couches.
   readonly layers = this.#layers.asReadonly();
 
   /**
