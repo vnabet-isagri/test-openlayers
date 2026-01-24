@@ -16,22 +16,33 @@ export class Layers {
   /** Accès à l'instance de la carte OpenLayers via le service Map. */
   readonly #map = inject(MapService).map;
 
-  /** Style par défaut appliqué aux géométries (contour rouge, fond semi-transparent). */
-  readonly #defaultStyle = new Style({
-    stroke: new Stroke({
-      color: 'red',
-      width: 2,
-    }),
-    fill: new Fill({
-      color: 'rgba(255, 0, 0, 0.3)',
-    }),
-  });
-
   /** Signal contenant la liste des couches indexées par leur identifiant. */
   readonly #layers = signal(new Map<string, Layer>());
 
   /** Version en lecture seule du signal des couches. */
   readonly layers = this.#layers.asReadonly();
+
+  /**
+   * Génère un style avec une couleur aléatoire suffisamment visible.
+   * @returns Un nouveau style OpenLayers.
+   */
+  #getRandomStyle(): Style {
+    const r = Math.floor(Math.random() * 200); // Max 200 pour éviter les couleurs trop claires
+    const g = Math.floor(Math.random() * 200);
+    const b = Math.floor(Math.random() * 200);
+    const color = `rgb(${r}, ${g}, ${b})`;
+    const fillColor = `rgba(${r}, ${g}, ${b}, 0.5)`;
+
+    return new Style({
+      stroke: new Stroke({
+        color: color,
+        width: 2,
+      }),
+      fill: new Fill({
+        color: fillColor,
+      }),
+    });
+  }
 
   /**
    * Enregistre une couche dans le signal interne.
@@ -64,10 +75,10 @@ export class Layers {
     let layer = this.get(id) as VectorLayer;
 
     if (!layer) {
-      // Instanciation de la nouvelle couche vectorielle avec style par défaut
+      // Instanciation de la nouvelle couche vectorielle avec un style aléatoire
       layer = new VectorLayer({
         source: source || new VectorSource(),
-        style: this.#defaultStyle,
+        style: this.#getRandomStyle(),
       });
 
       // Attribution de l'identifiant pour la retrouver plus tard
