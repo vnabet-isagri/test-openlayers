@@ -28,20 +28,21 @@ export class Selection {
   // Interaction de selection sur la carte
   #interaction: Select | undefined | null;
 
-  // Id du layer actif pour la sélection
-  #layerId: string | undefined | null;
+  // Ids des layers actifs pour la sélection
+  #layerIds: string[] | string | null = null;
 
   /**
    * Ajoute une interaction de sélection par clic sur la carte.
+   * @param layerIds id(s) du/des layer(s) sur lequel/lesquels est activée la sélection. Null pour tous les layers.
    */
-  setInteraction(layerId: string | null = null) {
-    // Si le layerId est le même et qu'il y a déjà une interaction, on ne fait rien
-    if (layerId === this.#layerId && this.#interaction) return;
+  setInteraction(layerIds: string[] | string | null = null) {
+    // Si les layerIds sont les mêmes et qu'il y a déjà une interaction, on ne fait rien
+    if (this.#areLayerIdsEqual(layerIds, this.#layerIds) && this.#interaction) return;
 
     // On supprime l'interaction si elle existe déjà
     if (this.#interaction) this.removeInteraction();
 
-    this.#interaction = this.#createInteraction(layerId);
+    this.#interaction = this.#createInteraction(layerIds);
     this.#map()?.addInteraction(this.#interaction);
   }
 
@@ -54,12 +55,12 @@ export class Selection {
   }
 
   /**
-   * Création de l'interaction de séléction
-   * @param layerId id du layer sur lequel est activée la séléction
+   * Création de l'interaction de sélection
+   * @param layerIds id(s) du/des layer(s) sur lequel/lesquels est activée la sélection
    * @private
    */
-  #createInteraction(layerId: string | null) {
-    this.#layerId = layerId;
+  #createInteraction(layerIds: string[] | string | null) {
+    this.#layerIds = layerIds;
 
     // Options de la sélection
     const options: Options = {
@@ -68,10 +69,27 @@ export class Selection {
     };
 
     // Option pour filtrer les layers actifs pour la sélection
-    if (layerId) {
-      options.layers = (layer) => layer.get('id') === layerId;
+    if (layerIds) {
+      const ids = Array.isArray(layerIds) ? layerIds : [layerIds];
+      options.layers = (layer) => ids.includes(layer.get('id'));
     }
     return new Select(options);
+  }
+
+  /**
+   * Compare deux configurations de layerIds pour déterminer si elles sont identiques.
+   * @private
+   */
+  #areLayerIdsEqual(ids1: string[] | string | null, ids2: string[] | string | null): boolean {
+    if (ids1 === ids2) return true;
+    if (!ids1 || !ids2) return false;
+
+    const array1 = Array.isArray(ids1) ? ids1 : [ids1];
+    const array2 = Array.isArray(ids2) ? ids2 : [ids2];
+
+    if (array1.length !== array2.length) return false;
+
+    return array1.every((id) => array2.includes(id));
   }
 
   /**
