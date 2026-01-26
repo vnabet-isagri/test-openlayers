@@ -1,5 +1,5 @@
 import { afterNextRender, ChangeDetectionStrategy, Component, viewChild } from '@angular/core';
-import { MapBackgroundComponent, MapComponent } from './map';
+import { InteractionType, MapBackgroundComponent, MapComponent } from './map';
 
 @Component({
   selector: 'app-root',
@@ -41,6 +41,9 @@ export class App {
       ]);
 
       this.mapComponent()?.centerView('7b4b0da7-a299-4436-a4eb-61654441d67e');
+      this.mapComponent()
+        ?.interaction(InteractionType.SELECT)
+        .set({ layerIds: '7b4b0da7-a299-4436-a4eb-61654441d67e' });
     });
   }
 }

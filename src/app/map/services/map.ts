@@ -80,14 +80,14 @@ export class Map {
     }
 
     // Selection
-    this.#addSelectInteraction();
+    //this.#addSelectInteraction();
   }
 
   /**
    * Ajoute une interaction de sélection par clic sur la carte.
    * Affiche l'ID de la forme sélectionnée dans la console.
    */
-  #addSelectInteraction(): void {
+  /*#addSelectInteraction(): void {
     if (!this.map()) return;
 
     const selectStyle = new Style({
@@ -107,12 +107,12 @@ export class Map {
     });
 
     this.map()?.addInteraction(selectInteraction);
-  }
+  }*/
 
   /**
    * Crée un motif de hachures dynamiquement via un Canvas pour le style de sélection.
    */
-  #createHatchPattern() {
+  /*#createHatchPattern() {
     const canvas = document.createElement('canvas');
     const context = canvas.getContext('2d');
     if (context) {
@@ -128,5 +128,5 @@ export class Map {
     } else {
       return undefined;
     }
-  }
+  }*/
 }

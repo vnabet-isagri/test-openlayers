@@ -15,6 +15,23 @@ import { Geometries, Layers, Map, Selection } from './services';
 import { GeometryType } from './models';
 import TileLayer from 'ol/layer/Tile';
 
+export const enum InteractionType {
+  SELECT = 'select',
+  ZOOM = 'zoom',
+}
+
+export interface InteractionActions<T> {
+  set: (params?: T) => void;
+  remove: () => void;
+}
+
+export interface SelectParams {
+  layerIds?: string | string[];
+}
+export interface ZoomParams {
+  tutu?: string;
+}
+
 /**
  * Composant principal de la carte.
  * Il orchestre l'affichage de la carte OpenLayers, la gestion des couches,
@@ -91,5 +108,33 @@ export class MapComponent {
     });
   }
 
-  // TODO activation/desactivation sélection
+  /**
+   * Gère les interactions sur la carte.
+   * @param type Le type d'interaction à activer
+   */
+  interaction(type: InteractionType.SELECT): InteractionActions<SelectParams>;
+  interaction(type: InteractionType.ZOOM): InteractionActions<ZoomParams>;
+  interaction(type: InteractionType): InteractionActions<unknown> | null;
+  interaction(type: InteractionType) {
+    switch (type) {
+      case InteractionType.SELECT:
+        return {
+          set: (params?: SelectParams) => {
+            this.#selection.setInteraction(params?.layerIds || null);
+          },
+          remove: () => {
+            this.#selection.removeInteraction();
+          },
+        } satisfies InteractionActions<SelectParams>;
+      case InteractionType.ZOOM:
+        return {
+          set: (params?: ZoomParams) => {
+            console.log(params?.tutu);
+          },
+          remove: () => {},
+        } satisfies InteractionActions<ZoomParams>;
+    }
+
+    return null;
+  }
 }
