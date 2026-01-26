@@ -1,8 +1,10 @@
-import { inject, Injectable } from '@angular/core';
+import { inject, Injectable, signal } from '@angular/core';
 import { Map } from './map';
 import Select, { Options } from 'ol/interaction/Select';
 import { click } from 'ol/events/condition';
 import { Fill, Stroke, Style } from 'ol/style';
+import { type Feature } from 'ol';
+import { type Geometry } from 'ol/geom';
 
 /**
  * Service de gestion de la sélection sur la carte.
@@ -13,6 +15,10 @@ import { Fill, Stroke, Style } from 'ol/style';
 export class Selection {
   // Accès à l'instance de la carte OpenLayers via le service Map.
   readonly #map = inject(Map).map;
+
+  // Liste des features sélectionnées
+  #selectedFeatures = signal<string[]>([]);
+  readonly selectedFeatures = this.#selectedFeatures.asReadonly();
 
   // Style pour la sélection
   readonly #selectStyle = new Style({
@@ -62,6 +68,8 @@ export class Selection {
   #createInteraction(layerIds: string[] | string | null) {
     this.#layerIds = layerIds;
 
+    this.#selectedFeatures.set([]);
+
     // Options de la sélection
     const options: Options = {
       condition: click,
@@ -73,7 +81,21 @@ export class Selection {
       const ids = Array.isArray(layerIds) ? layerIds : [layerIds];
       options.layers = (layer) => ids.includes(layer.get('id'));
     }
-    return new Select(options);
+    const select = new Select(options);
+
+    // Gestion de la sélection
+    // On enregistre les features sélectionnées
+    select.on('select', () => {
+      const selectedFeatures = select
+        .getFeatures()
+        .getArray()
+        .map((f: Feature<Geometry>) => f.getId())
+        .filter((id) => id !== undefined)
+        .map((id) => id.toString());
+      this.#selectedFeatures.set(selectedFeatures);
+    });
+
+    return select;
   }
 
   /**

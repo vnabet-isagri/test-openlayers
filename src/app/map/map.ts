@@ -64,6 +64,9 @@ export class MapComponent {
    */
   protected readonly backgrounds = contentChildren(MapBackgroundComponent);
 
+  // Liste des features sélectionnées
+  readonly selectedFeatures = this.#selection.selectedFeatures;
+
   constructor() {
     afterNextRender(() => {
       // Initialisation de la carte
